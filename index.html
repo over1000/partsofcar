@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="partsofcar.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('PARTS OF CAR', this)" coords="412,164,1052,242" shape="rect">
+    <area onclick="speak('ROOF', this)" coords="681,250,930,320" shape="rect">
+    <area onclick="speak('SIDEVIEW MIRROR', this)" coords="327,246,656,349" shape="rect">
+    <area onclick="speak('WINDOW', this)" coords="432,360,99,420" shape="rect">
+    <area onclick="speak('GAS TANK', this)" coords="343,428,81,528" shape="rect">
+    <area onclick="speak('WINDSHIELD', this)" coords="935,396,1372,467" shape="rect">
+    <area onclick="speak('HOOD', this)" coords="1075,471,1351,542" shape="rect">
+    <area onclick="speak('HANDLE', this)" coords="354,540,47,602" shape="rect">
+    <area onclick="speak('HEADLIGHT', this)" coords="944,735,1347,803" shape="rect">
+    <area onclick="speak('RADIATOR', this)" coords="614,806,987,853" shape="rect">
+    <area onclick="speak('WHEEL', this)" coords="593,772,307,839" shape="rect">
+    <area onclick="speak('DOOR', this)" coords="445,710,202,767" shape="rect">
+    <area onclick="speak('TRUNK', this)" coords="527,891,240,969" shape="rect">
+    <area onclick="speak('REAR WINDOW', this)" coords="902,862,1241,969" shape="rect">
+    <area onclick="speak('BRAKE LIGHT', this)" coords="976,974,1266,1083" shape="rect">
+    <area onclick="speak('TURN SIGNAL', this)" coords="967,1097,1261,1208" shape="rect">
+    <area onclick="speak('LICENSE PLATE', this)" coords="136,1019,448,1142" shape="rect">
+    <area onclick="speak('EXHAUST PIPE', this)" coords="454,1152,104,1260" shape="rect">
+    <area onclick="speak('REAR VIEW MIRROR', this)" coords="942,1259,1258,1354" shape="rect">
+    <area onclick="speak('VISOR', this)" coords="393,1297,142,1354" shape="rect">
+    <area onclick="speak('FUEL GAUGE', this)" coords="525,1338,668,1467" shape="rect">
+    <area onclick="speak('AIR VENTILATION', this)" coords="952,1362,1303,1438" shape="rect">
+    <area onclick="speak('DOOR HANDLE', this)" coords="1004,1450,1272,1535" shape="rect">
+    <area onclick="speak('GLOVE COMPARTMENT', this)" coords="974,1542,1347,1620" shape="rect">
+    <area onclick="speak('PASSENGER SEAT', this)" coords="992,1628,1317,1713" shape="rect">
+    <area onclick="speak('STICK SHIFT', this)" coords="754,1665,864,1806" shape="rect">
+    <area onclick="speak('GAS PEDAL', this)" coords="638,1685,744,1805" shape="rect">
+    <area onclick="speak('BRAKE PEDAL', this)" coords="629,1681,527,1810" shape="rect">
+    <area onclick="speak('CLUTCH', this)" coords="363,1678,523,1759" shape="rect">
+    <area onclick="speak('DRIVER’S SEAT', this)" coords="400,1597,128,1670" shape="rect">
+    <area onclick="speak('STEERING WHEEL', this)" coords="113,1490,410,1585" shape="rect">
+    <area onclick="speak('SIDE MIRROR', this)" coords="410,1365,146,1455" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
